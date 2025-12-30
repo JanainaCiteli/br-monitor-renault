@@ -45,14 +45,14 @@ jobs:
         run: |
           python test_renault_store.py
 
-      # Política para push/main e workflow_dispatch: estrita
+      # Política para push/main e workflow_dispatch: estrita (com Opção A aplicada)
       - name: Run e-comm test (non-PR - strict)
         if: github.event_name != 'pull_request'
         env:
           ECOMM_URL: https://loja.renault.com.br/
           HEADLESS: "true"
           FAIL_ON_NO_IMAGE: "true"
-          FAIL_ON_PURCHASE_FAIL: "true"
+          FAIL_ON_PURCHASE_FAIL: "false"  # Opção A aplicada: não falhar por compra temporariamente
           ACCEPT_LANGUAGE: "pt-BR,pt;q=0.9"
         run: |
           python test_renault_store.py

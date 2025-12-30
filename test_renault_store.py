@@ -55,9 +55,14 @@ def run_renault_test(url=None):
     with sync_playwright() as p:
         headless = os.getenv("HEADLESS", "true").lower() == "true"
         browser = p.chromium.launch(headless=headless)
-        page = browser.new_page()
+
+        # Aplica Accept-Language e locale no BrowserContext (mais robusto no CI)
         accept_language = os.getenv("ACCEPT_LANGUAGE", "pt-BR,pt;q=0.9")
-        page.set_extra_http_headers({"Accept-Language": accept_language})
+        context = browser.new_context(
+            locale="pt-BR",
+            extra_http_headers={"Accept-Language": accept_language},
+        )
+        page = context.new_page()
         page.set_default_timeout(90000)
 
         try:
@@ -133,7 +138,6 @@ def run_renault_test(url=None):
                 except Exception:
                     user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/118 Safari/537.36"
 
-                accept_language = os.getenv("ACCEPT_LANGUAGE", "pt-BR,pt;q=0.9")
                 api_ctx = p.request.new_context(
                     user_agent=user_agent,
                     extra_http_headers={
@@ -324,6 +328,10 @@ def run_renault_test(url=None):
                 "ImagensQuebradasExemplo": "",
             })
         finally:
+            try:
+                context.close()
+            except Exception:
+                pass
             browser.close()
 
     df = pd.DataFrame(results)
