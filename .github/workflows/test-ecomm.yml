@@ -33,23 +33,27 @@ jobs:
         run: |
           python -m playwright install --with-deps
 
-      # Política de PR: não falhar por ausência de imagens
+      # Política de PR: tolerante (não falha por ausência de imagens ou fluxo)
       - name: Run e-comm test (PR - tolerant)
         if: github.event_name == 'pull_request'
         env:
-          ECOMM_URL: https://store.renault.com.ar/
+          ECOMM_URL: https://loja.renault.com.br/
           HEADLESS: "true"
           FAIL_ON_NO_IMAGE: "false"
+          FAIL_ON_PURCHASE_FAIL: "false"
+          ACCEPT_LANGUAGE: "pt-BR,pt;q=0.9"
         run: |
           python test_renault_store.py
 
-      # Política para push/main e workflow_dispatch: estrito (falha se não houver imagens)
+      # Política para push/main e workflow_dispatch: estrita
       - name: Run e-comm test (non-PR - strict)
         if: github.event_name != 'pull_request'
         env:
-          ECOMM_URL: https://store.renault.com.ar/
+          ECOMM_URL: https://loja.renault.com.br/
           HEADLESS: "true"
           FAIL_ON_NO_IMAGE: "true"
+          FAIL_ON_PURCHASE_FAIL: "true"
+          ACCEPT_LANGUAGE: "pt-BR,pt;q=0.9"
         run: |
           python test_renault_store.py
 

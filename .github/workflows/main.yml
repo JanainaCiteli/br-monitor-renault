@@ -30,9 +30,11 @@ jobs:
 
       - name: Rodar Teste Automatizado
         env:
-          ECOMM_URL: https://store.renault.com.ar/
+          ECOMM_URL: https://loja.renault.com.br/
           HEADLESS: "true"
           FAIL_ON_NO_IMAGE: "false"
+          FAIL_ON_PURCHASE_FAIL: "false"
+          ACCEPT_LANGUAGE: "pt-BR,pt;q=0.9"  # NOVO
         run: python test_renault_store.py
         continue-on-error: true
 

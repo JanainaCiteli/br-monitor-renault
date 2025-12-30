@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Ambientes virtuais
+.venv/
+venv/
+
+# IDEs/OS
+.vscode/
+.idea/
+.DS_Store
+
+# Relatórios e evidências locais
+relatorios/
+*.xlsx
+
+# Playwright (relatórios locais, se usados futuramente)
+playwright-report/
+test-results/
