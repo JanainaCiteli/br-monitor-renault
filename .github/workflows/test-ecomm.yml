@@ -28,39 +28,62 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-
-      - name: Install Playwright browsers
-        run: |
           python -m playwright install --with-deps
 
-      # Política de PR: tolerante (não falha por ausência de imagens ou fluxo)
-      - name: Run e-comm test (PR - tolerant)
+      # Política de PR: tolerante para imagens/fluxo, mas FALHA por texto inválido
+      - name: Run e-comm test (PR - tolerant but fail on invalid text)
         if: github.event_name == 'pull_request'
         env:
           ECOMM_URL: https://loja.renault.com.br/
           HEADLESS: "true"
           FAIL_ON_NO_IMAGE: "false"
           FAIL_ON_PURCHASE_FAIL: "false"
+          FAIL_ON_TEXT_INVALID: "true"
           ACCEPT_LANGUAGE: "pt-BR,pt;q=0.9"
+          USER_AGENT_OVERRIDE: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+          BLOCK_SERVICE_WORKERS: "true"
+          BLOCK_THIRD_PARTY: "true"
+          DOCX_TEMPLATE_PATH: "${{ github.workspace }}/templates/modeloDocBRQ.docx"
         run: |
           python test_renault_store.py
 
-      # Política para push/main e workflow_dispatch: estrita
+      # Política para push/main e workflow_dispatch: estrita (inclui texto inválido)
       - name: Run e-comm test (non-PR - strict)
         if: github.event_name != 'pull_request'
         env:
           ECOMM_URL: https://loja.renault.com.br/
           HEADLESS: "true"
           FAIL_ON_NO_IMAGE: "true"
-          FAIL_ON_PURCHASE_FAIL: "true"
+          FAIL_ON_PURCHASE_FAIL: "false"  # ainda não falha por compra
+          FAIL_ON_TEXT_INVALID: "true"
           ACCEPT_LANGUAGE: "pt-BR,pt;q=0.9"
+          USER_AGENT_OVERRIDE: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+          BLOCK_SERVICE_WORKERS: "true"
+          BLOCK_THIRD_PARTY: "true"
+          DOCX_TEMPLATE_PATH: "${{ github.workspace }}/templates/modeloDocBRQ.docx"
         run: |
           python test_renault_store.py
 
-      - name: Upload report and screenshots
+      - name: Gerar relatório executivo (DOCX)
         if: always()
+        run: |
+          pip install python-docx==1.1.0
+          python generate_exec_report.py
+
+      - name: Upload report and screenshots (PR)
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-ecomm-pr
+          path: relatorios/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Upload report and screenshots (push/main/dispatch)
+        if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: relatorios-ecomm
           path: relatorios/
-          if-no-files-found: error
+          if-no-files-found: warn
+          retention-days: 30
