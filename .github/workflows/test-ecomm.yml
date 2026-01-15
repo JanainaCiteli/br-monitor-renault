@@ -35,7 +35,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           ECOMM_URL: https://loja.renault.com.br/
-          HEADLESS: "true"
+          #HEADLESS: "true"
           FAIL_ON_NO_IMAGE: "false"
           FAIL_ON_PURCHASE_FAIL: "false"
           FAIL_ON_TEXT_INVALID: "true"
@@ -52,7 +52,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           ECOMM_URL: https://loja.renault.com.br/
-          HEADLESS: "true"
+          #HEADLESS: "true"
           FAIL_ON_NO_IMAGE: "true"
           FAIL_ON_PURCHASE_FAIL: "false"  # ainda não falha por compra
           FAIL_ON_TEXT_INVALID: "true"
